@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+CWD=$(pwd)
+ROOT_DIR=$(cd "$(dirname "$0")/../.." && pwd)
+
+DATA_ROOT=${DATA_ROOT:-${ANN_DATA_ROOT:-$ROOT_DIR/data}/SIFT1B_data}
+DATA_BIN=${DATA_BIN:-$DATA_ROOT/200M.bbin}
+QUERY_BIN=${QUERY_BIN:-$DATA_ROOT/100M_query.bbin}
+INDEX_PREFIX=${INDEX_PREFIX:-${ANN_INDEX_ROOT:-$ROOT_DIR/indices}/SIFT1B/100M}
+GT_PREFIX_DIR=${GT_PREFIX_DIR:-${ANN_GT_ROOT:-${ANN_INDEX_ROOT:-$ROOT_DIR/indices}}/SIFT1B_gnd/1B_topk}
+
+L_DISK=${L_DISK:-128}
+VECS_PER_STEP=${VECS_PER_STEP:-10000000}
+NUM_STEPS=${NUM_STEPS:-2}
+INSERT_THREADS=${INSERT_THREADS:-24}
+SEARCH_THREADS=${SEARCH_THREADS:-32}
+SEARCH_MODE=${SEARCH_MODE:-0}
+TRUTHSET_L_OFFSET=${TRUTHSET_L_OFFSET:-0}
+RECALL_AT=${RECALL_AT:-10}
+BEAMWIDTH=${BEAMWIDTH:-4}
+SEARCH_BEAMWIDTH=${SEARCH_BEAMWIDTH:-8}
+MEM_L=${MEM_L:-0}
+LSEARCH_LIST=${LSEARCH_LIST:-"20 30 40 50 60 80 100"}
+
+LOG_DIR=${WARM_RECOVERY_LOG_DIR:-$CWD/data/AsymANN-CrashRecovery/logs}
+OUT_DIR=${OUT_DIR:-$CWD/data/AsymANN-CrashRecovery}
+mkdir -p "$OUT_DIR" "$LOG_DIR"
+
+for f in "$DATA_BIN" "$QUERY_BIN" "${INDEX_PREFIX}_disk.index"; do
+  if [[ ! -f "$f" ]]; then
+    echo "Missing required file: $f"
+    exit 1
+  fi
+done
+
+rm -f "${INDEX_PREFIX}_shadow"*
+rm -f "${INDEX_PREFIX}_shadow1"*
+rm -f "${INDEX_PREFIX}_merge"*
+rm -f "${INDEX_PREFIX}_mem"*
+rm -f "${INDEX_PREFIX}temp0"*
+
+export WARM_RECOVERY_LOG_ENABLE=${WARM_RECOVERY_LOG_ENABLE:-1}
+export WARM_RECOVERY_LOG_DIR="$LOG_DIR"
+export WARM_RECOVERY_LOG_FSYNC=${WARM_RECOVERY_LOG_FSYNC:-0}
+export WARM_RECOVERY_LOG_BLOCK_MB=${WARM_RECOVERY_LOG_BLOCK_MB:-4}
+export WARM_RECOVERY_LOG_QUEUE_LIMIT_MB=${WARM_RECOVERY_LOG_QUEUE_LIMIT_MB:-1024}
+export WARM_RECOVERY_TEST_AFTER_INSERTS=${WARM_RECOVERY_TEST_AFTER_INSERTS:-1}
+
+log="$OUT_DIR/AsymANN-crash-recovery-sift100m-I${INSERT_THREADS}-S${SEARCH_THREADS}.txt"
+echo "Writing log to $log"
+echo "Warm recovery log dir: $WARM_RECOVERY_LOG_DIR"
+
+build/tests/test_insert_search uint8 \
+  "$DATA_BIN" \
+  "$L_DISK" "$VECS_PER_STEP" "$NUM_STEPS" "$INSERT_THREADS" "$SEARCH_THREADS" "$SEARCH_MODE" \
+  "$INDEX_PREFIX" \
+  "$QUERY_BIN" \
+  "$GT_PREFIX_DIR" \
+  "$TRUTHSET_L_OFFSET" "$RECALL_AT" "$BEAMWIDTH" "$SEARCH_BEAMWIDTH" "$MEM_L" $LSEARCH_LIST \
+  |& tee "$log"
+
+echo "Crash recovery experiment complete."
