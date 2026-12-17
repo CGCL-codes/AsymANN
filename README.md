@@ -13,7 +13,7 @@
 </p>
 
 <p>
-  <a href="docs/AsymANN_FAST27.pdf"><strong>📄 Paper (PDF)</strong></a> •
+  <a href="https://tianbing111.github.io/files/AsymANN_FAST27.pdf"><strong>📄 Paper (PDF)</strong></a> •
   <a href="#-installation--quick-start">Installation &amp; Quick Start</a> •
   <a href="#-datasets--index-preparation">Datasets</a> •
   <a href="#-running-experiments">Experiments</a> •
