@@ -13,12 +13,12 @@
 </p>
 
 <p>
+  <a href="docs/AsymANN_FAST27.pdf"><strong>📄 Paper (PDF)</strong></a> •
   <a href="#-installation--quick-start">Installation &amp; Quick Start</a> •
   <a href="#-datasets--index-preparation">Datasets</a> •
   <a href="#-running-experiments">Experiments</a> •
   <a href="#-crash-recovery-tests">Crash Recovery</a> •
   <a href="#-repository-layout">Repository Layout</a> •
-  <a href="#-citation">Citation</a>
 </p>
 
 </div>
@@ -372,6 +372,7 @@ AsymANN/
 │   ├── dp/                          # Dataset download, conversion, index prep, and GT helpers
 │   └── test/                        # Main concurrent insert/search, mixed workload, and recovery scripts
 ├── docs/
+│   ├── AsymANN_FAST27.pdf           # FAST '27 paper (PDF)
 │   ├── assets/                      # Vector logo, mascot icon, and ATMP architecture animation
 │   └── LAION-tutorial.md            # Step-by-step LAION CAH100M-512D reproduction guide
 ├── python/                          # pybind11 bindings
