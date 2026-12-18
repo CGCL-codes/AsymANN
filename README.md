@@ -383,7 +383,7 @@ AsymANN/
 
 ## 📖 Citation
 
-If you use AsymANN in your research, please cite our FAST '27 paper:
+If you use AsymANN in your research, please cite our paper:
 
 ```bibtex
 @inproceedings{asymann_fast27,
